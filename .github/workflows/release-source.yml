@@ -1,0 +1,148 @@
+name: Release Source Code (Godot 4.8)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Tag de release personnalisé (ex: v0.2.0). Laisser vide pour auto-version."
+        required: false
+        type: string
+      prerelease:
+        description: "Marquer comme pre-release"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-source-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package-and-release:
+    name: Empaqueter et publier le code source Godot
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Vérifier l'intégrité du projet Godot
+        run: |
+          set -euo pipefail
+          for f in \
+            project.godot \
+            icon.svg \
+            scenes/main.tscn \
+            scenes/maps/kokiri_forest.tscn \
+            scenes/player/player.tscn \
+            scenes/ui/mobile_controls.tscn; do
+            if [ ! -f "$f" ]; then
+              echo "Fichier Godot manquant : $f" >&2
+              exit 1
+            fi
+          done
+          echo "Structure Godot 4.8 vérifiée."
+
+      - name: Déterminer la version et le tag de release
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.release_tag }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          SHORT_SHA="$(git rev-parse --short HEAD)"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+          else
+            TAG="v0.1.${RUN_NUMBER}-${SHORT_SHA}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "archive_base=kokiri-forest-godot-source-${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Tag sélectionné : ${TAG}"
+
+      - name: Créer les archives du code source Godot (ZIP & TAR.GZ)
+        env:
+          ARCHIVE_BASE: ${{ steps.meta.outputs.archive_base }}
+        run: |
+          set -euo pipefail
+          STAGE_DIR="build_stage/${ARCHIVE_BASE}"
+          OUT_DIR="release_artifacts"
+          mkdir -p "$STAGE_DIR" "$OUT_DIR"
+
+          # Copier uniquement le projet natif Godot (exclure node_modules, dist, .godot, web template)
+          for item in \
+            project.godot \
+            icon.svg \
+            README.md \
+            .gitignore \
+            scenes \
+            scripts \
+            models \
+            materials \
+            textures \
+            shaders \
+            animations \
+            audio; do
+            if [ -e "$item" ]; then
+              cp -r "$item" "$STAGE_DIR/"
+            fi
+          done
+
+          # Nettoyer d'éventuels fichiers de cache importés
+          rm -rf "$STAGE_DIR/.godot" "$STAGE_DIR/android"
+          find "$STAGE_DIR" -name ".gdignore" -delete || true
+
+          (cd build_stage && zip -r "../${OUT_DIR}/${ARCHIVE_BASE}.zip" "${ARCHIVE_BASE}")
+          tar -czf "${OUT_DIR}/${ARCHIVE_BASE}.tar.gz" -C build_stage "${ARCHIVE_BASE}"
+
+          (cd "$OUT_DIR" && sha256sum "${ARCHIVE_BASE}.zip" "${ARCHIVE_BASE}.tar.gz" > SHA256SUMS.txt)
+          ls -lh "$OUT_DIR"
+
+      - name: Publier la GitHub Release avec le code source
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "Kokiri Forest (Godot 4.8) — ${{ steps.meta.outputs.tag }}"
+          draft: false
+          prerelease: ${{ inputs.prerelease || false }}
+          make_latest: "true"
+          generate_release_notes: true
+          body: |
+            ## Code source natif Godot Engine 4.8 (GL Compatibility)
+
+            Archive prête à être ouverte directement dans **Godot Engine 4.8** (`project.godot`).
+
+            ### Contenu inclus
+            - `project.godot` (configuré pour Android / Google Pixel 4a, renderer Compatibility)
+            - `scenes/` : scène principale, forêt Kokiri, maison de Link, maisons bois, arbres, rochers, barrières, escaliers, joueur et commandes tactiles Android
+            - `scripts/` : génération procédurale 3D (`@tool`), animations, contrôleur troisième personne, caméra orbitale `SpringArm3D`, joystick multi-touch et LOD mobile
+            - `materials/` & `shaders/` : terrain, feuillage animé, herbe instanciée (`MultiMeshInstance3D`) et eau stylisée sans readback coûteux
+            - Dossiers prêts pour extension : `models/`, `textures/`, `animations/`, `audio/`
+
+            ### Ouvrir le projet
+            1. Téléchargez et décompressez `${{ steps.meta.outputs.archive_base }}.zip` (ou `.tar.gz`).
+            2. Lancez **Godot Engine 4.8**, cliquez sur **Importer** et sélectionnez `project.godot`.
+            3. Appuyez sur **F5** pour explorer la forêt Kokiri.
+
+            *Commit : `${{ steps.meta.outputs.short_sha }}`*
+          files: |
+            release_artifacts/${{ steps.meta.outputs.archive_base }}.zip
+            release_artifacts/${{ steps.meta.outputs.archive_base }}.tar.gz
+            release_artifacts/SHA256SUMS.txt

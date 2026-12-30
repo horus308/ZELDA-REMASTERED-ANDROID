@@ -1,0 +1,80 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/player/player_mesh_builder.gd" id="2_mesh"]
+[ext_resource type="Script" path="res://scripts/player/player_camera.gd" id="3_cam"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.34
+height = 1.38
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_cam"]
+radius = 0.30
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_interact"]
+radius = 1.45
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_dust"]
+emission_shape = 1
+emission_sphere_radius = 0.25
+direction = Vector3(0, 1, 0)
+spread = 65.0
+initial_velocity_min = 0.9
+initial_velocity_max = 1.9
+gravity = Vector3(0, -3.5, 0)
+scale_min = 0.7
+scale_max = 1.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_dust"]
+radius = 0.11
+height = 0.22
+radial_segments = 6
+rings = 4
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.69, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="MeshRig" type="Node3D" parent="."]
+script = ExtResource("2_mesh")
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("3_cam")
+target_path = NodePath("..")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
+collision_mask = 1
+shape = SubResource("SphereShape3D_cam")
+spring_length = 5.4
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D"]
+current = true
+fov = 62.0
+near = 0.15
+far = 140.0
+
+[node name="InteractSensor" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0.35)
+collision_layer = 0
+collision_mask = 4
+monitoring = true
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractSensor"]
+shape = SubResource("SphereShape3D_interact")
+
+[node name="DustPuff" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+emitting = false
+amount = 8
+lifetime = 0.45
+one_shot = true
+explosiveness = 0.9
+process_material = SubResource("ParticleProcessMaterial_dust")
+draw_pass_1 = SubResource("SphereMesh_dust")

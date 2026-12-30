@@ -1,0 +1,208 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/mobile_controls.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/ui/virtual_joystick.gd" id="2_joy"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_green"]
+bg_color = Color(0.14, 0.45, 0.22, 0.78)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.91, 0.80, 0.40, 0.88)
+corner_radius_top_left = 48
+corner_radius_top_right = 48
+corner_radius_bottom_right = 48
+corner_radius_bottom_left = 48
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_blue"]
+bg_color = Color(0.14, 0.36, 0.62, 0.80)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.88, 0.90, 0.98, 0.85)
+corner_radius_top_left = 48
+corner_radius_top_right = 48
+corner_radius_bottom_right = 48
+corner_radius_bottom_left = 48
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_amber"]
+bg_color = Color(0.58, 0.36, 0.14, 0.80)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.96, 0.84, 0.44, 0.90)
+corner_radius_top_left = 48
+corner_radius_top_right = 48
+corner_radius_bottom_right = 48
+corner_radius_bottom_left = 48
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialog"]
+bg_color = Color(0.08, 0.14, 0.10, 0.88)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.86, 0.74, 0.38, 0.92)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="MobileControls" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CameraTouchZone" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.28
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="VirtualJoystick" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -196.0
+offset_right = 196.0
+offset_bottom = -28.0
+grow_vertical = 0
+script = ExtResource("2_joy")
+
+[node name="ActionCluster" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -268.0
+offset_top = -212.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="BtnAction" type="Button" parent="Root/ActionCluster"]
+layout_mode = 0
+offset_left = 136.0
+offset_top = 12.0
+offset_right = 232.0
+offset_bottom = 108.0
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.96, 0.85, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_blue")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_blue")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_blue")
+text = "Action"
+
+[node name="BtnJump" type="Button" parent="Root/ActionCluster"]
+layout_mode = 0
+offset_left = 112.0
+offset_top = 104.0
+offset_right = 200.0
+offset_bottom = 192.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.95, 1, 0.92, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_green")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_green")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_green")
+text = "Saut"
+
+[node name="BtnRoll" type="Button" parent="Root/ActionCluster"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 86.0
+offset_right = 100.0
+offset_bottom = 174.0
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_amber")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_amber")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_amber")
+text = "Roulade"
+
+[node name="BtnCamReset" type="Button" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -126.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = 64.0
+grow_horizontal = 0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.96, 0.94, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_dialog")
+theme_override_styles/hover = SubResource("StyleBoxFlat_dialog")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_dialog")
+text = "Caméra"
+
+[node name="DialogPanel" type="PanelContainer" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -176.0
+offset_right = 250.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog")
+
+[node name="Margin" type="MarginContainer" parent="Root/DialogPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="Root/DialogPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="Root/DialogPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.85, 0.45, 1)
+theme_override_font_sizes/font_size = 18
+text = "Forêt Kokiri"
+
+[node name="BodyLabel" type="Label" parent="Root/DialogPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.97, 0.92, 1)
+theme_override_font_sizes/font_size = 15
+text = "Texte du panneau."
+autowrap_mode = 2
+
+[node name="CloseBtn" type="Button" parent="Root/DialogPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 8
+focus_mode = 0
+text = "Fermer"

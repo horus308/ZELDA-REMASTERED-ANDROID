@@ -1,0 +1,274 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/kokiri_terrain_builder.gd" id="1_terrain"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/links_house.tscn" id="2_links_house"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kokiri_house.tscn" id="3_kokiri_house"]
+[ext_resource type="PackedScene" path="res://scenes/environment/giant_tree.tscn" id="4_tree"]
+[ext_resource type="PackedScene" path="res://scenes/environment/mossy_rock.tscn" id="5_rock"]
+[ext_resource type="PackedScene" path="res://scenes/environment/wooden_fence.tscn" id="6_fence"]
+[ext_resource type="PackedScene" path="res://scenes/environment/wooden_stairs.tscn" id="7_stairs"]
+[ext_resource type="PackedScene" path="res://scenes/environment/signpost.tscn" id="8_sign"]
+[ext_resource type="Script" path="res://scripts/world/lod_manager.gd" id="9_lod"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_kokiri"]
+sky_top_color = Color(0.29, 0.62, 0.85, 1)
+sky_horizon_color = Color(0.76, 0.90, 0.78, 1)
+ground_bottom_color = Color(0.18, 0.34, 0.18, 1)
+ground_horizon_color = Color(0.55, 0.74, 0.56, 1)
+sun_angle_max = 35.0
+
+[sub_resource type="Sky" id="Sky_kokiri"]
+sky_material = SubResource("ProceduralSkyMaterial_kokiri")
+
+[sub_resource type="Environment" id="Environment_kokiri"]
+background_mode = 2
+sky = SubResource("Sky_kokiri")
+ambient_light_source = 3
+ambient_light_color = Color(0.76, 0.88, 0.72, 1)
+ambient_light_energy = 0.62
+tonemap_mode = 2
+tonemap_exposure = 1.08
+fog_enabled = true
+fog_light_color = Color(0.68, 0.86, 0.73, 1)
+fog_density = 0.014
+fog_sky_affect = 0.28
+
+[node name="KokiriForest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_kokiri")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766044, -0.454519, 0.454519, 0, 0.707107, 0.707107, -0.642788, -0.541675, 0.541675, 0, 18, 0)
+light_color = Color(1, 0.95, 0.82, 1)
+light_energy = 1.32
+shadow_enabled = true
+shadow_bias = 0.06
+shadow_opacity = 0.62
+directional_shadow_mode = 1
+directional_shadow_max_distance = 38.0
+
+[node name="LodManager" type="Node" parent="."]
+script = ExtResource("9_lod")
+
+[node name="Terrain" type="Node3D" parent="."]
+script = ExtResource("1_terrain")
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(-0.642788, 0, 0.766044, 0, 1, 0, -0.766044, 0, -0.642788, -10.55, 3.10, 8.86)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="LinksHouse" parent="Buildings" instance=ExtResource("2_links_house")]
+transform = Transform3D(-0.642788, 0, 0.766044, 0, 1, 0, -0.766044, 0, -0.642788, -12.5, 0.35, 10.5)
+
+[node name="NorthHouseWest" parent="Buildings" instance=ExtResource("3_kokiri_house")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -8.5, 1.98, -17.5)
+house_title = "Maison de Saria"
+house_message = "Une mélodie douce semble s'échapper par la fenêtre entrouverte."
+roof_color = Color(0.18, 0.50, 0.24, 1)
+seed_offset = 4
+
+[node name="NorthHouseEast" parent="Buildings" instance=ExtResource("3_kokiri_house")]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 8.5, 1.98, -17.2)
+house_title = "Cabane des Frères"
+house_message = "On entend des rires et des bruits de coffres en bois à l'intérieur."
+roof_color = Color(0.28, 0.44, 0.16, 1)
+house_scale = 0.94
+seed_offset = 8
+
+[node name="EastHouse" parent="Buildings" instance=ExtResource("3_kokiri_house")]
+transform = Transform3D(0.258819, 0, -0.965926, 0, 1, 0, 0.965926, 0, 0.258819, 16.2, 1.38, 1.5)
+house_title = "Boutique Kokiri"
+house_message = "L'enseigne en bois sent la résine fraîche et la mousse des sous-bois."
+roof_color = Color(0.32, 0.46, 0.19, 1)
+house_scale = 1.04
+seed_offset = 12
+
+[node name="Stairs" type="Node3D" parent="."]
+
+[node name="NorthTerraceStairs" parent="Stairs" instance=ExtResource("7_stairs")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.02, -10.2)
+step_count = 9
+width = 3.0
+total_height = 2.02
+total_depth = 4.6
+
+[node name="EastLedgeStairs" parent="Stairs" instance=ExtResource("7_stairs")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.2, 0.04, 1.5)
+step_count = 7
+width = 2.6
+total_height = 1.4
+total_depth = 3.8
+
+[node name="Fences" type="Node3D" parent="."]
+
+[node name="NorthCliffFenceWest" parent="Fences" instance=ExtResource("6_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 2.0, -12.6)
+segments = 3
+segment_length = 2.2
+seed_val = 2
+
+[node name="NorthCliffFenceEast" parent="Fences" instance=ExtResource("6_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 2.0, -12.6)
+segments = 3
+segment_length = 2.2
+seed_val = 5
+
+[node name="LinkPathFence" parent="Fences" instance=ExtResource("6_fence")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -4.5, 0.0, 9.2)
+segments = 2
+segment_length = 2.1
+seed_val = 9
+
+[node name="Signposts" type="Node3D" parent="."]
+
+[node name="CentralSign" parent="Signposts" instance=ExtResource("8_sign")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 2.2, 0.0, -3.2)
+sign_title = "Clairière Kokiri"
+sign_message = "Bienvenue ! Suivez l'escalier au nord vers les maisons en bois, ou à l'est vers la Boutique Kokiri."
+
+[node name="BrookSign" parent="Signposts" instance=ExtResource("8_sign")]
+transform = Transform3D(0.642788, 0, -0.766044, 0, 1, 0, 0.766044, 0, 0.642788, -6.2, 0.0, 13.8)
+sign_title = "Ruisseau de la Mousse"
+sign_message = "Sautez sur les pierres pour traverser sans vous mouiller les bottes !"
+
+[node name="Rocks" type="Node3D" parent="."]
+
+[node name="Rock_Stepping1" parent="Rocks" instance=ExtResource("5_rock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, -0.45, 11.2)
+rock_size = Vector3(1.1, 0.48, 0.95)
+seed_val = 1
+
+[node name="Rock_Stepping2" parent="Rocks" instance=ExtResource("5_rock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, -0.45, 12.1)
+rock_size = Vector3(1.0, 0.46, 0.9)
+seed_val = 4
+
+[node name="Rock_Cluster1" parent="Rocks" instance=ExtResource("5_rock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0.0, 7.8)
+rock_size = Vector3(1.8, 1.2, 1.5)
+seed_val = 7
+
+[node name="Rock_Cluster2" parent="Rocks" instance=ExtResource("5_rock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 0.0, 8.6)
+rock_size = Vector3(1.05, 0.75, 1.0)
+seed_val = 11
+
+[node name="Rock_NorthWest" parent="Rocks" instance=ExtResource("5_rock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 1.85, -13.0)
+rock_size = Vector3(2.1, 1.35, 1.8)
+seed_val = 15
+
+[node name="Rock_EastLedge" parent="Rocks" instance=ExtResource("5_rock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0.1, -6.5)
+rock_size = Vector3(1.65, 1.15, 1.4)
+seed_val = 19
+
+[node name="Rock_BrookBank" parent="Rocks" instance=ExtResource("5_rock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, -0.05, 17.5)
+rock_size = Vector3(1.5, 0.95, 1.25)
+seed_val = 23
+
+[node name="Trees" type="Node3D" parent="."]
+
+[node name="HeroTree_CenterLeft" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0.1, 0.5)
+trunk_height = 10.5
+trunk_radius = 1.35
+crown_radius = 5.2
+seed_val = 1
+
+[node name="HeroTree_SouthEast" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0.0, 13.5)
+trunk_height = 9.8
+trunk_radius = 1.25
+crown_radius = 4.9
+seed_val = 2
+
+[node name="HeroTree_NorthBack" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 2.0, -23.5)
+trunk_height = 13.5
+trunk_radius = 1.9
+crown_radius = 6.8
+seed_val = 3
+
+[node name="PerimeterTree_01" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 1.2, 11.0)
+trunk_height = 11.0
+trunk_radius = 1.5
+crown_radius = 5.5
+seed_val = 4
+cast_dynamic_shadow = false
+
+[node name="PerimeterTree_02" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 1.6, -11.5)
+trunk_height = 11.5
+trunk_radius = 1.6
+crown_radius = 5.7
+seed_val = 5
+cast_dynamic_shadow = false
+
+[node name="PerimeterTree_03" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 2.8, -24.0)
+trunk_height = 12.0
+trunk_radius = 1.7
+crown_radius = 6.0
+seed_val = 6
+cast_dynamic_shadow = false
+
+[node name="PerimeterTree_04" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0, 2.7, -23.5)
+trunk_height = 12.2
+trunk_radius = 1.7
+crown_radius = 6.2
+seed_val = 7
+cast_dynamic_shadow = false
+
+[node name="PerimeterTree_05" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.8, 1.8, -11.5)
+trunk_height = 11.2
+trunk_radius = 1.55
+crown_radius = 5.6
+seed_val = 8
+cast_dynamic_shadow = false
+
+[node name="PerimeterTree_06" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 1.4, 9.5)
+trunk_height = 10.8
+trunk_radius = 1.45
+crown_radius = 5.3
+seed_val = 9
+cast_dynamic_shadow = false
+
+[node name="PerimeterTree_07" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.8, 23.0)
+trunk_height = 10.5
+trunk_radius = 1.4
+crown_radius = 5.4
+seed_val = 10
+cast_dynamic_shadow = false
+
+[node name="PerimeterTree_08" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 1.4, 21.0)
+trunk_height = 11.2
+trunk_radius = 1.5
+crown_radius = 5.6
+seed_val = 11
+cast_dynamic_shadow = false
+
+[node name="MidTree_01" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 1.2, -5.0)
+trunk_height = 9.0
+trunk_radius = 1.1
+crown_radius = 4.5
+seed_val = 12
+cast_dynamic_shadow = false
+
+[node name="MidTree_02" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 1.9, -11.5)
+trunk_height = 8.4
+trunk_radius = 0.95
+crown_radius = 3.9
+seed_val = 13
+cast_dynamic_shadow = true

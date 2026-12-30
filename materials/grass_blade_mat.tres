@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shaders/grass_blade.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/bottom_color = Color(0.15, 0.42, 0.12, 1)
+shader_parameter/top_color = Color(0.49, 0.82, 0.25, 1)
+shader_parameter/wind_speed = 2.0
+shader_parameter/wind_strength = 0.14

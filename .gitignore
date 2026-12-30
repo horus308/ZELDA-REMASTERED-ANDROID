@@ -1,0 +1,17 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Godot 4+ specific ignores
+.godot/
+/android/
+export.cfg
+*.translation
+*.import.cache
+*.tmp
+

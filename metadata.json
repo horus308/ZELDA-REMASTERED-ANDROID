@@ -1,0 +1,6 @@
+{
+  "name": "Kokiri Forest — Godot 4.8",
+  "description": "Projet natif Godot Engine 4.8 (GDScript, GL Compatibility) recréant la forêt Kokiri inspirée de Zelda: Ocarina of Time, optimisé pour Android (Pixel 4a).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

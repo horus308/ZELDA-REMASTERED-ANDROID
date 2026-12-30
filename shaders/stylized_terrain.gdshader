@@ -1,13 +1,14 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
-uniform vec3 grass_color : source_color = vec3(0.24, 0.56, 0.19);
-uniform vec3 grass_sun_color : source_color = vec3(0.42, 0.70, 0.24);
-uniform vec3 dirt_color : source_color = vec3(0.56, 0.40, 0.23);
-uniform vec3 dirt_edge_color : source_color = vec3(0.42, 0.34, 0.18);
-uniform vec3 rock_color : source_color = vec3(0.40, 0.41, 0.36);
-uniform float grain_scale = 0.45;
-uniform float grain_strength = 0.11;
+uniform vec3 grass_color : source_color = vec3(0.22, 0.55, 0.17);
+uniform vec3 grass_sun_color : source_color = vec3(0.45, 0.75, 0.23);
+uniform vec3 grass_deep_color : source_color = vec3(0.14, 0.40, 0.14);
+uniform vec3 dirt_color : source_color = vec3(0.60, 0.43, 0.24);
+uniform vec3 dirt_edge_color : source_color = vec3(0.40, 0.30, 0.15);
+uniform vec3 rock_color : source_color = vec3(0.44, 0.45, 0.39);
+uniform float grain_scale = 0.52;
+uniform float grain_strength = 0.16;
 
 varying vec3 v_world_pos;
 varying vec3 v_world_normal;
@@ -38,25 +39,37 @@ void vertex() {
 
 void fragment() {
 	vec2 uv_p = v_world_pos.xz * grain_scale;
-	float n1 = value_noise(uv_p);
-	float n2 = value_noise(uv_p * 2.7 + vec2(17.3, 9.1));
-	float detail = (n1 * 0.65 + n2 * 0.35) - 0.5;
+	float n_macro = value_noise(uv_p * 0.45);
+	float n_mid = value_noise(uv_p * 1.9 + vec2(11.3, 4.7));
+	float n_fine = value_noise(uv_p * 6.2 + vec2(27.1, 13.5));
+	float detail = (n_macro * 0.45 + n_mid * 0.35 + n_fine * 0.20) - 0.5;
 
-	// Vertex color channels: R = dirt path weight, G = sunny clover tint, B = rock cliff weight
 	float dirt_w = clamp(v_color.r, 0.0, 1.0);
 	float sun_w = clamp(v_color.g, 0.0, 1.0);
 	float slope = clamp(1.0 - max(v_world_normal.y, 0.0), 0.0, 1.0);
-	float rock_w = clamp(max(v_color.b, smoothstep(0.28, 0.58, slope)), 0.0, 1.0);
+	float rock_w = clamp(max(v_color.b, smoothstep(0.26, 0.56, slope)), 0.0, 1.0);
 
-	vec3 base_grass = mix(grass_color, grass_sun_color, clamp(sun_w * 0.75 + n1 * 0.4, 0.0, 1.0));
-	vec3 base_dirt = mix(dirt_edge_color, dirt_color, smoothstep(0.15, 0.75, dirt_w));
-	vec3 col = mix(base_grass, base_dirt, smoothstep(0.12, 0.70, dirt_w));
-	col = mix(col, rock_color * (0.9 + n2 * 0.22), rock_w);
+	// Herbe riche peinte avec taches de trèfle et touffes d'ombre
+	vec3 base_grass = mix(grass_deep_color, grass_color, smoothstep(0.22, 0.72, n_macro * 0.7 + n_mid * 0.3));
+	base_grass = mix(base_grass, grass_sun_color, clamp(sun_w * 0.65 + n_fine * 0.32, 0.0, 1.0) * 0.78);
 
-	// Painted painterly variation
+	// Chemins en terre battue avec petits cailloux clairs/sombres
+	float pebbles = smoothstep(0.76, 0.90, n_fine);
+	vec3 base_dirt = mix(dirt_edge_color, dirt_color, smoothstep(0.14, 0.72, dirt_w));
+	base_dirt = mix(base_dirt, vec3(0.74, 0.65, 0.50), pebbles * 0.35 * dirt_w);
+
+	// Transition douce herbe -> bordure terre -> chemin
+	float dirt_mask = smoothstep(0.12 + (n_mid - 0.5) * 0.14, 0.66, dirt_w);
+	vec3 col = mix(base_grass, base_dirt, dirt_mask);
+
+	// Strates rocheuses sur les pentes et falaises périphériques
+	float strata = 0.5 + 0.5 * sin(v_world_pos.y * 2.6 + n_mid * 2.2);
+	vec3 rock_col = rock_color * (0.82 + strata * 0.24 + n_fine * 0.14);
+	col = mix(col, rock_col, rock_w);
+
 	col *= 1.0 + detail * grain_strength * 2.0;
 
 	ALBEDO = clamp(col, vec3(0.0), vec3(1.0));
-	ROUGHNESS = mix(0.88, 0.96, rock_w);
+	ROUGHNESS = mix(0.86, 0.96, rock_w);
 	SPECULAR = 0.08;
 }

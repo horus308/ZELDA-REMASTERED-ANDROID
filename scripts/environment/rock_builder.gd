@@ -5,7 +5,8 @@ extends Node3D
 @export var seed_val: int = 3
 @export var add_collision: bool = true
 
-const STONE_MAT = preload("res://materials/stone_mat.tres")
+const MeshUtilsScript = preload("res://scripts/environment/mesh_utils.gd")
+const ProcTex = preload("res://scripts/environment/procedural_textures.gd")
 
 
 func _ready() -> void:
@@ -22,11 +23,11 @@ func _build() -> void:
 	root.name = "Generated"
 	add_child(root)
 
-	var mesh := MeshUtils.create_mossy_rock(rock_size, 4, 8, seed_val)
+	var mesh: ArrayMesh = MeshUtilsScript.create_mossy_rock(rock_size, 4, 8, seed_val)
 	var mi := MeshInstance3D.new()
 	mi.name = "RockMesh"
 	mi.mesh = mesh
-	mi.material_override = STONE_MAT
+	mi.material_override = ProcTex.get_stone_material()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 70.0
 	mi.visibility_range_end_margin = 10.0
@@ -39,7 +40,7 @@ func _build() -> void:
 		body.collision_mask = 0
 		var col := CollisionShape3D.new()
 		var shape := SphereShape3D.new()
-		shape.radius = max(rock_size.x, rock_size.z) * 0.72
+		shape.radius = maxf(rock_size.x, rock_size.z) * 0.72
 		col.shape = shape
 		col.position = Vector3(0.0, rock_size.y * 0.35, 0.0)
 		body.add_child(col)

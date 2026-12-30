@@ -9,12 +9,13 @@ extends Node3D
 ## - Collision exacte ConcavePolygonShape3D alignée sur le maillage visible
 
 @export var terrain_size: float = 72.0
-@export var grid_resolution: int = 56
+@export var grid_resolution: int = 48
 @export var rebuild: bool = false:
 	set(value):
 		if value:
 			_build()
 
+const MeshUtilsScript = preload("res://scripts/environment/mesh_utils.gd")
 const TERRAIN_MAT = preload("res://materials/terrain_mat.tres")
 const WATER_MAT = preload("res://materials/water_mat.tres")
 const GRASS_MAT = preload("res://materials/grass_blade_mat.tres")
@@ -268,7 +269,7 @@ func _build_grass_multimesh(parent: Node3D) -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.instance_count = transforms.size()
-	mm.mesh = MeshUtils.create_grass_tuft(4, 0.56, 0.16)
+	mm.mesh = MeshUtilsScript.create_grass_tuft(4, 0.56, 0.16)
 	for i in range(transforms.size()):
 		mm.set_instance_transform(i, transforms[i])
 
@@ -336,38 +337,34 @@ func _build_flowers_and_mushrooms(parent: Node3D) -> void:
 
 
 func _build_forest_pollen(parent: Node3D) -> void:
-	var particles := GPUParticles3D.new()
+	var particles := CPUParticles3D.new()
 	particles.name = "ForestFireflies"
 	particles.position = Vector3(0.0, 2.8, 0.0)
 	particles.amount = 28
 	particles.lifetime = 5.5
 	particles.preprocess = 2.0
-	particles.visibility_aabb = AABB(Vector3(-22.0, -4.0, -22.0), Vector3(44.0, 12.0, 44.0))
-
-	var pmat := ParticleProcessMaterial.new()
-	pmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pmat.emission_box_extents = Vector3(20.0, 3.2, 20.0)
-	pmat.direction = Vector3(0.2, 0.4, 0.1)
-	pmat.spread = 180.0
-	pmat.initial_velocity_min = 0.25
-	pmat.initial_velocity_max = 0.75
-	pmat.gravity = Vector3(0.0, 0.06, 0.0)
-	pmat.scale_min = 0.65
-	pmat.scale_max = 1.35
-	particles.process_material = pmat
+	particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	particles.emission_box_extents = Vector3(20.0, 3.0, 20.0)
+	particles.direction = Vector3(0.2, 0.35, 0.1)
+	particles.spread = 180.0
+	particles.initial_velocity_min = 0.25
+	particles.initial_velocity_max = 0.72
+	particles.gravity = Vector3(0.0, 0.04, 0.0)
+	particles.scale_amount_min = 0.65
+	particles.scale_amount_max = 1.35
 
 	var orb := SphereMesh.new()
-	orb.radius = 0.07
-	orb.height = 0.14
+	orb.radius = 0.075
+	orb.height = 0.15
 	orb.radial_segments = 5
 	orb.rings = 3
 	var omat := StandardMaterial3D.new()
 	omat.albedo_color = Color(1.0, 0.96, 0.62, 0.95)
 	omat.emission_enabled = true
 	omat.emission = Color(0.95, 1.0, 0.48)
-	omat.emission_energy_multiplier = 2.4
+	omat.emission_energy_multiplier = 2.2
 	omat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	orb.material = omat
-	particles.draw_pass_1 = orb
+	particles.mesh = orb
 
 	parent.add_child(particles)

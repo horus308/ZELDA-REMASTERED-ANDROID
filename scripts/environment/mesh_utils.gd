@@ -27,7 +27,7 @@ static func create_tapered_cylinder(
 	for iy in range(height_segments + 1):
 		var t: float = float(iy) / float(height_segments)
 		var y: float = t * height
-		var base_r: float = lerp(bottom_radius, top_radius, t)
+		var base_r: float = lerpf(bottom_radius, top_radius, t)
 		var flare: float = pow(1.0 - t, 3.0) * root_flare
 		var ring: Array = []
 		for ix in range(radial_segments + 1):
@@ -35,7 +35,7 @@ static func create_tapered_cylinder(
 			var ang: float = u * TAU + twist_radians * t
 			var lobe: float = 0.5 + 0.5 * cos(ang * float(root_lobes) + float(seed_val))
 			var organic: float = sin(ang * 3.0 + t * 5.0 + float(seed_val) * 1.7) * noise_amp
-			var r: float = max(0.02, base_r + flare * lobe + organic)
+			var r: float = maxf(0.02, base_r + flare * lobe + organic)
 			var v := Vector3(cos(ang) * r, y, sin(ang) * r)
 			ring.append({"pos": v, "uv": Vector2(u, t)})
 		rings.append(ring)
@@ -104,8 +104,8 @@ static func create_foliage_dome(
 	for iy in range(rings + 1):
 		var v_frac: float = float(iy) / float(rings)
 		# Légèrement aplati dessous, dôme organique stylisé N64/remaster dessus
-		var phi: float = lerp(-0.22 * PI, 0.5 * PI, v_frac)
-		var ring_r: float = max(0.02, cos(phi) * radius_xz)
+		var phi: float = lerpf(-0.22 * PI, 0.5 * PI, v_frac)
+		var ring_r: float = maxf(0.02, cos(phi) * radius_xz)
 		var y: float = (sin(phi) + 0.65) * height * 0.62
 		var row: Array = []
 		for ix in range(sectors + 1):
@@ -115,8 +115,8 @@ static func create_foliage_dome(
 			var drop: float = cos(ang * 4.0 + float(seed_val)) * scallop_amp * height * 0.22 * (1.0 - v_frac)
 			var p := Vector3(cos(ang) * ring_r * lobe, y + drop, sin(ang) * ring_r * lobe)
 			# COLOR.r = facteur sommet (vent/teinte), COLOR.g = AO précalculée
-			var h_col: float = clamp(v_frac, 0.0, 1.0)
-			var ao_col: float = lerp(ao_bottom, 1.0, clamp(v_frac * 1.15, 0.0, 1.0))
+			var h_col: float = clampf(v_frac, 0.0, 1.0)
+			var ao_col: float = lerpf(ao_bottom, 1.0, clampf(v_frac * 1.15, 0.0, 1.0))
 			row.append({"pos": p, "uv": Vector2(u_frac, v_frac), "col": Color(h_col, ao_col, 0.0, 1.0)})
 		grid.append(row)
 
@@ -154,7 +154,7 @@ static func create_scalloped_roof(
 	var grid: Array = []
 	for iy in range(rings + 1):
 		var t: float = float(iy) / float(rings)
-		var r_base: float = max(0.03, radius * pow(1.0 - t, 0.85))
+		var r_base: float = maxf(0.03, radius * pow(1.0 - t, 0.85))
 		var y_base: float = height * pow(t, 1.0 / curve_power)
 		var row: Array = []
 		for ix in range(sectors + 1):
@@ -209,7 +209,7 @@ static func create_mossy_rock(
 	var grid: Array = []
 	for iy in range(lat_segments + 1):
 		var v: float = float(iy) / float(lat_segments)
-		var phi: float = lerp(-0.42 * PI, 0.49 * PI, v)
+		var phi: float = lerpf(-0.42 * PI, 0.49 * PI, v)
 		var row: Array = []
 		for ix in range(lon_segments + 1):
 			var u: float = float(ix) / float(lon_segments)
@@ -218,7 +218,7 @@ static func create_mossy_rock(
 			var disp: float = 0.86
 			disp += 0.14 * sin(theta * 3.0 + float(seed_val)) * cos(phi * 2.5)
 			disp += 0.10 * cos(theta * 5.0 - phi * 3.0 + float(seed_val) * 1.4)
-			var p := Vector3(dir.x * radius.x * disp, max(-radius.y * 0.28, dir.y * radius.y * disp), dir.z * radius.z * disp)
+			var p := Vector3(dir.x * radius.x * disp, maxf(-radius.y * 0.28, dir.y * radius.y * disp), dir.z * radius.z * disp)
 			# Sommet recouvert de mousse verte
 			var moss_f: float = smoothstep(0.28, 0.72, dir.y + sin(theta * 4.0 + float(seed_val)) * 0.12)
 			var stone_col := Color(0.46, 0.46, 0.41)

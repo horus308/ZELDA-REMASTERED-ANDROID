@@ -20,13 +20,17 @@ signal interaction_opened(title: String, message: String)
 @export var coyote_time: float = 0.12
 @export var jump_buffer_time: float = 0.12
 
+const AnimatorScript = preload("res://scripts/player/player_animator.gd")
+const InteractableScript = preload("res://scripts/environment/interactable.gd")
+
 @onready var mesh_rig: Node3D = $MeshRig
 @onready var camera_rig: Node3D = $CameraRig
 @onready var interact_sensor: Area3D = $InteractSensor
-@onready var dust_particles: GPUParticles3D = $DustPuff
+@onready var dust_particles: CPUParticles3D = $DustPuff
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 20.0)
-var _animator := PlayerAnimator.new()
+var _animator = AnimatorScript.new()
+var _prev_yaw: float = 0.0
 
 var _virtual_move: Vector2 = Vector2.ZERO
 var _coyote_timer: float = 0.0
@@ -38,13 +42,14 @@ var _roll_timer: float = 0.0
 var _roll_cd_timer: float = 0.0
 var _roll_dir: Vector3 = Vector3.FORWARD
 
-var _nearby_interactables: Array[Interactable] = []
-var _active_interactable: Interactable = null
+var _nearby_interactables: Array[Area3D] = []
+var _active_interactable: Area3D = null
 
 
 func _ready() -> void:
 	floor_snap_length = 0.45
 	floor_max_angle = deg_to_rad(50.0)
+	_prev_yaw = rotation.y
 	_animator.setup(mesh_rig)
 	if camera_rig.has_method("set_target"):
 		camera_rig.set_target(self)
@@ -132,6 +137,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = jump_velocity
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
+		_animator.trigger_jump()
 		_emit_dust()
 
 	var move_vec := _compute_world_move_dir()
@@ -170,19 +176,24 @@ func _physics_process(delta: float) -> void:
 	if camera_rig.has_method("set_roll_boost"):
 		camera_rig.set_roll_boost(_is_rolling, delta)
 
+	# Vitesse de rotation pour l'inclinaison naturelle dans les virages et le bonnet
+	var yaw_diff := wrapf(rotation.y - _prev_yaw, -PI, PI)
+	var turn_rate := yaw_diff / maxf(delta, 0.001)
+	_prev_yaw = rotation.y
+
 	# Mise à jour de l'état d'animation procédurale
 	var hspeed := Vector2(velocity.x, velocity.z).length()
-	var anim_state: int = PlayerAnimator.AnimState.IDLE
+	var anim_state: int = AnimatorScript.AnimState.IDLE
 	if _is_rolling:
-		anim_state = PlayerAnimator.AnimState.ROLL
+		anim_state = AnimatorScript.AnimState.ROLL
 	elif not is_on_floor():
-		anim_state = PlayerAnimator.AnimState.JUMP if velocity.y > 0.1 else PlayerAnimator.AnimState.FALL
+		anim_state = AnimatorScript.AnimState.JUMP if velocity.y > 0.1 else AnimatorScript.AnimState.FALL
 	elif hspeed > run_speed * 0.66:
-		anim_state = PlayerAnimator.AnimState.RUN
+		anim_state = AnimatorScript.AnimState.RUN
 	elif hspeed > 0.35:
-		anim_state = PlayerAnimator.AnimState.WALK
+		anim_state = AnimatorScript.AnimState.WALK
 
-	_animator.update(delta, anim_state, clampf(hspeed / run_speed, 0.0, 1.0), clampf(_roll_timer / roll_duration, 0.0, 1.0))
+	_animator.update(delta, anim_state, clampf(hspeed / run_speed, 0.0, 1.0), clampf(_roll_timer / roll_duration, 0.0, 1.0), turn_rate)
 
 	# Sécurité anti-chute hors de la carte
 	if global_position.y < -12.0:
@@ -197,10 +208,10 @@ func _emit_dust() -> void:
 
 
 func _refresh_active_interactable() -> void:
-	var best: Interactable = null
+	var best: Area3D = null
 	var best_d := 9999.0
 	for it in _nearby_interactables:
-		if is_instance_valid(it) and it.can_interact():
+		if is_instance_valid(it) and it.has_method("can_interact") and it.can_interact():
 			var d := global_position.distance_squared_to(it.global_position)
 			if d < best_d:
 				best_d = d
@@ -211,12 +222,12 @@ func _refresh_active_interactable() -> void:
 
 
 func _on_interact_area_entered(area: Area3D) -> void:
-	if area is Interactable:
-		_nearby_interactables.append(area as Interactable)
+	if area.is_in_group("interactables") or area.get_script() == InteractableScript:
+		_nearby_interactables.append(area)
 		_refresh_active_interactable()
 
 
 func _on_interact_area_exited(area: Area3D) -> void:
-	if area is Interactable:
-		_nearby_interactables.erase(area as Interactable)
+	if area in _nearby_interactables:
+		_nearby_interactables.erase(area)
 		_refresh_active_interactable()

@@ -10,10 +10,10 @@ const PROJECT_TREE = [
   { path: 'scenes/maps/kokiri_forest.tscn', note: 'Forêt Kokiri : relief, chemins, maisons, arbres, rochers, ruisseau, éclairage' },
   { path: 'scenes/buildings/', note: 'links_house.tscn · kokiri_house.tscn' },
   { path: 'scenes/environment/', note: 'giant_tree.tscn · mossy_rock.tscn · wooden_fence.tscn · wooden_stairs.tscn · signpost.tscn' },
-  { path: 'scenes/player/player.tscn', note: 'Héros articulé procédural, animations, collisions et caméra SpringArm3D' },
+  { path: 'scripts/environment/procedural_textures.gd', note: 'Textures peintes procédurales sans fichiers externes (écorce, planches, toit, porte, pierre)' },
+  { path: 'scripts/player/', note: 'Rig articulé (genoux, coudes, bonnet 2 segments, clignement yeux) et caméra SpringArm3D' },
   { path: 'scenes/ui/mobile_controls.tscn', note: 'Joystick virtuel multi-touch, glissement caméra, Action / Saut / Roulade' },
-  { path: 'scripts/', note: 'GDScript natif (@tool constructeurs 3D, joueur, caméra, HUD, LOD mobile)' },
-  { path: 'materials/ & shaders/', note: 'Terrain vertex-color, feuillage animé, herbe MultiMesh, eau stylisée' },
+  { path: 'materials/ & shaders/', note: 'Terrain détaillé, feuillage tacheté animé, eau caustique, CPUParticles3D' },
   { path: '.github/workflows/release-source.yml', note: 'Automatisation GitHub Actions -> Release ZIP & TAR.GZ du code source' },
 ];
 

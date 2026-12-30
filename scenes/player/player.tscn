@@ -14,18 +14,13 @@ radius = 0.30
 [sub_resource type="SphereShape3D" id="SphereShape3D_interact"]
 radius = 1.45
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_dust"]
-emission_shape = 1
-emission_sphere_radius = 0.25
-direction = Vector3(0, 1, 0)
-spread = 65.0
-initial_velocity_min = 0.9
-initial_velocity_max = 1.9
-gravity = Vector3(0, -3.5, 0)
-scale_min = 0.7
-scale_max = 1.4
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dust"]
+shading_mode = 0
+albedo_color = Color(0.88, 0.80, 0.62, 0.78)
+transparency = 1
 
 [sub_resource type="SphereMesh" id="SphereMesh_dust"]
+material = SubResource("StandardMaterial3D_dust")
 radius = 0.11
 height = 0.22
 radial_segments = 6
@@ -69,12 +64,20 @@ monitorable = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="InteractSensor"]
 shape = SubResource("SphereShape3D_interact")
 
-[node name="DustPuff" type="GPUParticles3D" parent="."]
+[node name="DustPuff" type="CPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
 emitting = false
-amount = 8
+amount = 9
 lifetime = 0.45
 one_shot = true
-explosiveness = 0.9
-process_material = SubResource("ParticleProcessMaterial_dust")
-draw_pass_1 = SubResource("SphereMesh_dust")
+explosiveness = 0.92
+mesh = SubResource("SphereMesh_dust")
+emission_shape = 1
+emission_sphere_radius = 0.26
+direction = Vector3(0, 1, 0)
+spread = 70.0
+gravity = Vector3(0, -3.2, 0)
+initial_velocity_min = 0.9
+initial_velocity_max = 1.9
+scale_amount_min = 0.65
+scale_amount_max = 1.35

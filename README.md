@@ -70,3 +70,12 @@ res://
 ## Déploiement automatique GitHub Releases
 
 Le workflow `.github/workflows/release-source.yml` génère automatiquement des archives `.zip` et `.tar.gz` du code source Godot natif (ainsi que `SHA256SUMS.txt`) et les publie dans les **Releases GitHub** à chaque `push` sur `main`/`master`, chaque tag `v*`, ou lancement manuel.
+
+## Dépannage Android / Godot Mobile 4.8
+
+Si vous voyez **`Unable to setup the Godot engine! Aborting...`** sur Android :
+
+1. **Vider le cache d'import** : supprimez le dossier `.godot/` du projet, puis rouvrez `project.godot` et laissez Godot terminer l'import complet avant d'appuyer sur Play.
+2. **Renderer Compatibility** : vérifiez dans *Project Settings → Rendering → Renderer* que **Rendering Method** et **Rendering Method.mobile** sont bien sur **`gl_compatibility`** (OpenGL ES 3.0).
+3. **Export APK** : vérifiez que vos *Export Templates* correspondent exactement à votre version de Godot (4.8), que l'architecture **`arm64-v8a`** est cochée et que **`Main Scene`** pointe sur `res://scenes/main.tscn`. Désinstallez toute ancienne version de l'app signée avec une autre clé avant de réinstaller.
+4. **Diagnostic précis** : avec le débogage USB actif, lancez `adb logcat -s godot AndroidRuntime` pour lire l'erreur exacte juste avant l'arrêt.
